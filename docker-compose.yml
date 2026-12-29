@@ -1,0 +1,35 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama-llm
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    restart: unless-stopped
+
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rag-lab-dev
+    working_dir: /workspace
+    volumes:
+      - /home/kabache/Documentos/RAG_LAB:/workspace
+    depends_on:
+      - ollama
+    env_file:
+      - .env
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_URL=http://ollama:11434
+      - POSTGRES_SQL_API=${POSTGRES_SQL_API}
+    ports:
+      - "8080:8080"
+      - "8090:8090"
+    tty: true
+    stdin_open: true
+    command: bash
+
+volumes:
+  ollama_data:
